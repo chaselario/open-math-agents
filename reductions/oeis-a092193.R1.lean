@@ -46,20 +46,22 @@ theorem not_two_pow_dvd_lcm {s : Finset ℕ} {r : ℕ} (hr : 1 ≤ r)
     have ha_nd : ¬ 2 ^ r ∣ a := h a (Finset.mem_insert_self a s)
     have hs_nd : ¬ 2 ^ r ∣ s.lcm id := ih (fun x hx => h x (Finset.mem_insert_of_mem hx))
     have hcop : 2 ^ r ∣ a ∨ 2 ^ r ∣ s.lcm id := by
-      have hfac := hprime.pow_dvd_iff_le_factorization
       by_cases ha0 : a = 0
       · exact Or.inl (ha0 ▸ dvd_zero _)
       · by_cases hs0 : s.lcm id = 0
         · exact Or.inr (hs0 ▸ dvd_zero _)
         · have hlcm0 : Nat.lcm a (s.lcm id) ≠ 0 := Nat.lcm_ne_zero ha0 hs0
-          rw [hfac hlcm0, Nat.factorization_lcm ha0 hs0, Finsupp.sup_apply, le_sup_iff] at hdvd
-          exact hdvd.imp (hfac ha0).mpr (hfac hs0).mpr
+          have hdvd' : 2 ^ r ∣ Nat.lcm a (s.lcm id) := hdvd
+          rw [hprime.pow_dvd_iff_le_factorization hlcm0, Nat.factorization_lcm ha0 hs0,
+            Finsupp.sup_apply, le_sup_iff] at hdvd'
+          exact hdvd'.imp (hprime.pow_dvd_iff_le_factorization ha0).mpr
+            (hprime.pow_dvd_iff_le_factorization hs0).mpr
     exact hcop.elim ha_nd hs_nd
 
 theorem harmonic_num_odd {k : ℕ} (hk : 1 ≤ k) : ¬ (2 : ℤ) ∣ (S_oeis_a092193.harmonic k).num := by
   by_cases hk1 : k = 1
   · subst hk1
-    have : S_oeis_a092193.harmonic 1 = 1 := by simp [harmonic]
+    have : S_oeis_a092193.harmonic 1 = 1 := by simp [S_oeis_a092193.harmonic]
     rw [this]; norm_num
   · have hk2 : 2 ≤ k := by omega
     set e := Nat.log 2 k
@@ -102,8 +104,7 @@ theorem harmonic_num_odd {k : ℕ} (hk : 1 ≤ k) : ¬ (2 : ℤ) ∣ (S_oeis_a09
       have hi_nd : ¬ 2 ^ e ∣ i := by
         intro hdvd
         obtain ⟨m, rfl⟩ := hdvd
-        have hm1 : 1 ≤ m := by
-          by_contra hm0; have : m = 0 := by omega; subst this; omega
+        have hm1 : 1 ≤ m := Nat.pos_of_mul_pos_left hi_pos
         have hm2 : m < 2 := by
           by_contra hmge
           have : 2 ^ (e + 1) ≤ 2 ^ e * m := by
@@ -182,7 +183,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a092193.main := by
       intro hm k hlo _ hdvd
       have hk1 : 1 ≤ k := le_trans (Nat.one_le_pow _ _ (by norm_num)) hlo
       exact harmonic_num_odd hk1 hdvd
-    rw [hemp]
+    norm_num only; rw [hemp]
     exact Set.finite_empty
   · have hodd : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
     have hmod4 : p % 4 = 1 ∨ p % 4 = 3 := by omega

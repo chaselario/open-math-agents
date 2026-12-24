@@ -1,6 +1,7 @@
 import OMAReductions.R_mo_99300_R1_H2_R1
 import Mathlib
 
+-- Credit: @Stewasev
 -- Credit: @chaselario
 -- Machin's identity with alternating-series rational enclosures.
 
@@ -95,4 +96,3 @@ theorem OMA.solution : OMA.R_mo_99300_R1_H2_R1.H1 := by
       · linarith [hL'.trans_le pi_enclosure.1]
       · linarith [pi_enclosure.2.trans_lt hU']
     _ ≤ c / (q:ℝ)^2 := div_le_div_of_nonneg_right hc (sq_nonneg _)
-
